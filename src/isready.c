@@ -22,6 +22,9 @@
 // a key is waiting in the console's input (fd is stdin, as on Unix)
 #include <curses.h>
 
+// in PDCurses' library, declared only in its private curspriv.h
+extern bool PDC_check_key(void);
+
 int isready(int fd) {
 	(void)fd;
 	return PDC_check_key() ? 1 : 0;
