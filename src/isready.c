@@ -17,6 +17,16 @@
 
 #include "isready.h"
 
+#ifdef _WIN32
+// Asciiverse: the Windows console has no select(); PDCurses tells whether
+// a key is waiting in the console's input (fd is stdin, as on Unix)
+#include <curses.h>
+
+int isready(int fd) {
+	(void)fd;
+	return PDC_check_key() ? 1 : 0;
+}
+#else
 #include <sys/select.h>
 #include <stddef.h>
 
@@ -35,3 +45,4 @@ int isready(int fd) {
 
 	return FD_ISSET(fd, &fds) ? 1 : 0;
 }
+#endif

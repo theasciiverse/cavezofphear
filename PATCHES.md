@@ -41,8 +41,7 @@ GPL-3.0-or-later: the GNU GPL 3 in LICENSE, and every source file says
   `phear` with `data/` beside it, LICENSE, README and this file, plus
   SHA256SUMS; and .deb, .rpm, .apk and Arch packages of the static Linux
   binary by nfpm (`asciiverse/nfpm.yaml`): `/usr/bin/phear` with the data
-  in `/usr/share/phear`, no menu entry. No Windows (POSIX signals,
-  `nanosleep`). Runs on our tags only (`*-av.*`).
+  in `/usr/share/phear`, no menu entry. Runs on our tags only (`*-av.*`).
 - `asciiverse/cavezofphear.cast`, the catalog preview, recorded at 100x30
   with hub's `tools/castrec.py`: the title screen, then cave 1 played for
   twelve diamonds along a route planned so no stone falls on the player
@@ -66,3 +65,31 @@ av starts it as `phear` with no arguments.
 
 - **How to play it, at the top of README.md.** A short note on installing
   and starting it with av; the original text follows unchanged.
+
+## Windows
+
+Windows x64 (`x86_64-pc-windows-gnu`) and ARM64 (`aarch64-pc-windows-gnu`),
+added 2026-12-22, built by `asciiverse/build-windows.sh` in MSYS2 with clang
+(UCRT64 on `windows-2025`, CLANGARM64 on `windows-11-arm`) and zipped with
+the program at the top. It draws in the Windows console through PDCurses
+3.9 (`asciiverse/win-pdcurses.sh`, pinned by its commit, linked in
+statically, so the program needs only Windows' own DLLs). Packaging files:
+
+- `asciiverse/win-compat.h`, included before every file: what the code
+  needs from POSIX and MinGW's C library does not have (`mkdir()` with a
+  mode, `drand48()`, `srandom()`, signal numbers Windows lacks, user ids).
+- `asciiverse/win/`: stand-ins for Unix-only headers (`pwd.h` answers with
+  the Windows user, `netinet/in.h` gives the byte-order calls).
+- `asciiverse/win-curses/`: PDCurses' `curses.h` with ncurses' names
+  (`<ncurses.h>`, a real `getch()`, `ESCDELAY`).
+
+Changes for it:
+
+- `src/chk.c`: the folder of the running program, where `data\` is, from
+  `GetModuleFileNameA()` on Windows; `windows.h` is included with the
+  build's `DATADIR` and `VERSION` set aside, since its headers use both
+  names.
+- `src/isready.c`: on Windows, whether a key is waiting comes from
+  PDCurses' `PDC_check_key()`; the console has no `select()`.
+- `asciiverse/win-phear.h` renames the game's own `_beep()`, which would
+  clash with the one in Windows' C library.

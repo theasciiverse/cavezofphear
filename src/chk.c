@@ -25,6 +25,18 @@
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
 #endif
+#if defined(_WIN32)
+// windows.h's headers use DATADIR and VERSION as names; the build
+// defines both, so they are set aside around it
+#pragma push_macro("DATADIR")
+#pragma push_macro("VERSION")
+#undef DATADIR
+#undef VERSION
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#pragma pop_macro("VERSION")
+#pragma pop_macro("DATADIR")
+#endif
 
 #ifndef PATH_MAX
 #define PATH_MAX 4096
@@ -47,6 +59,16 @@ static int exe_dir(char* buf, size_t len) {
 		return 0;
 	}
 	(void)len;
+#elif defined(_WIN32)
+	DWORD n = GetModuleFileNameA(NULL, buf, (DWORD)len);
+	if (n == 0 || n >= len) {
+		return 0;
+	}
+	for (char* c = buf; *c; c++) {  // split at '/' below
+		if (*c == '\\') {
+			*c = '/';
+		}
+	}
 #else
 	(void)buf;
 	(void)len;
